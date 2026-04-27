@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/zRZAxmzg6pYwgb6XiPCfueQNkiTMDYMj/43c236e3-ede6-47f1-b1d8-bb3f86945b08/files/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Debate Trainer</title>
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #131628;
+    --surface2: #1a1e35;
+    --surface3: #212540;
+    --border: #2a2f50;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #e8eaf6;
+    --text2: #9196b5;
+    --text3: #5a5f7d;
+    --gold: #ffd700;
+    --warn: #ff9f43;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideIn { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 20px rgba(108,99,255,0.3); } 50% { box-shadow: 0 0 40px rgba(108,99,255,0.6); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes trialPulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,159,67,0.4); } 50% { box-shadow:0 0 0 8px rgba(255,159,67,0); } }
+
+  .fade-in { animation: fadeIn 0.4s ease forwards; }
+  .slide-in { animation: slideIn 0.3s ease forwards; }
+
+  /* ===== LAYOUT ===== */
+  #app { min-height: 100vh; }
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; animation: fadeIn 0.4s ease; }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px;
+    background: rgba(19,22,40,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .logo span { color: var(--accent); }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn-icon { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.2s; }
+  .btn-icon:hover { background: var(--surface3); color: var(--text); border-color: var(--accent); }
+
+  /* ===== TRIAL BANNER ===== */
+  .trial-banner {
+    background: linear-gradient(135deg, rgba(255,159,67,0.15), rgba(255,71,87,0.1));
+    border-bottom: 1px solid rgba(255,159,67,0.3);
+    padding: 9px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .trial-banner-left { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .trial-clock { font-size: 1rem; font-weight: 800; color: var(--warn); font-variant-numeric: tabular-nums; animation: trialPulse 2s infinite; }
+  .trial-clock.urgent { color: var(--danger); }
+  .trial-text { color: var(--text2); }
+  .trial-text strong { color: var(--text); }
+
+  /* ===== BUTTONS ===== */
+  .btn { padding: 12px 24px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #8b5cf6); color: #fff; box-shadow: 0 4px 16px rgba(108,99,255,0.4); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.5); }
+  .btn-gold { background: linear-gradient(135deg, #f6d365, #fda085); color: #1a1200; box-shadow: 0 4px 16px rgba(253,160,133,0.4); font-weight: 800; }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(253,160,133,0.5); }
+  .btn-secondary { background: var(--surface3); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface3); border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: linear-gradient(135deg, var(--danger), #c0392b); color: #fff; }
+  .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ===== CARDS ===== */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .card-hover { transition: all 0.2s; cursor: pointer; }
+  .card-hover:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+
+  /* ===== HOME SCREEN ===== */
+  .home-hero { padding: 60px 28px 40px; text-align: center; background: radial-gradient(ellipse at top, rgba(108,99,255,0.15) 0%, transparent 70%); }
+  .home-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; letter-spacing: -1px; line-height: 1.1; margin-bottom: 16px; }
+  .home-hero h1 .highlight { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .home-hero p { color: var(--text2); font-size: 1.1rem; max-width: 560px; margin: 0 auto 32px; }
+  .hero-stats { display: flex; justify-content: center; gap: 32px; margin-bottom: 40px; flex-wrap: wrap; }
+  .hero-stat { text-align: center; }
+  .hero-stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .hero-stat-lbl { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .home-body { padding: 0 28px 40px; max-width: 900px; margin: 0 auto; width: 100%; }
+  .section-title { font-size: 1rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  /* ===== QUICK CARDS ===== */
+  .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 40px; }
+  .quick-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 18px; cursor: pointer; transition: all 0.2s; text-align: center; position: relative; }
+  .quick-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .quick-card .icon { font-size: 2rem; margin-bottom: 10px; }
+  .quick-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .quick-card p { font-size: 0.8rem; color: var(--text2); line-height: 1.4; }
+  .pro-lock { position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg,#f6d365,#fda085); color: #1a1200; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ===== SETUP ===== */
+  .setup-body { padding: 32px 28px; max-width: 780px; margin: 0 auto; width: 100%; }
+  .setup-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+  .setup-sub { color: var(--text2); margin-bottom: 32px; }
+  .setup-section { margin-bottom: 32px; }
+  .form-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .topic-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+  .topic-card:hover { border-color: var(--accent); }
+  .topic-card.selected { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+  .topic-card .t-icon { font-size: 1.3rem; width: 32px; text-align: center; }
+  .topic-card .t-name { font-size: 0.88rem; font-weight: 600; }
+  .topic-card .t-cat { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+  .custom-input { width: 100%; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+  .custom-input:focus { border-color: var(--accent); }
+  .custom-input::placeholder { color: var(--text3); }
+  .options-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .option-pill { padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all 0.2s; color: var(--text2); }
+  .option-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .option-pill.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); color: var(--accent); }
+  .option-pill.danger.selected { border-color: var(--accent2); background: rgba(255,101,132,0.15); color: var(--accent2); }
+  .option-pill.green.selected { border-color: var(--accent3); background: rgba(67,233,123,0.15); color: var(--accent3); }
+  .option-pill.pro-only { position: relative; }
+  .option-pill.pro-only .pill-lock { font-size: 0.65rem; background: linear-gradient(135deg,#f6d365,#fda085); color: #1a1200; padding: 1px 5px; border-radius: 10px; margin-left: 4px; font-weight: 800; }
+  .setup-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); margin-top: 8px; }
+
+  /* ===== PRACTICE SCREEN ===== */
+  .practice-body { padding: 32px 28px; max-width: 780px; margin: 0 auto; }
+  .practice-step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; border-left: 4px solid var(--accent); }
+  .practice-step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent); }
+  .practice-step p { color: var(--text2); line-height: 1.7; font-size: 0.95rem; }
+  .practice-step ul { color: var(--text2); padding-left: 20px; margin-top: 8px; }
+  .practice-step li { margin-bottom: 6px; font-size: 0.92rem; line-height: 1.6; }
+
+  /* ===== DEBATE ===== */
+  .debate-header { padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .debate-topic { flex: 1; font-size: 0.9rem; font-weight: 700; color: var(--text2); min-width: 200px; }
+  .debate-topic span { color: var(--text); }
+  .debate-badges { display: flex; gap: 8px; align-items: center; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-purple { background: rgba(108,99,255,0.2); color: var(--accent); border: 1px solid rgba(108,99,255,0.3); }
+  .badge-red { background: rgba(255,101,132,0.2); color: var(--accent2); border: 1px solid rgba(255,101,132,0.3); }
+  .badge-green { background: rgba(43,229,123,0.2); color: var(--success); border: 1px solid rgba(43,229,123,0.3); }
+  .badge-gold { background: rgba(255,215,0,0.2); color: var(--gold); border: 1px solid rgba(255,215,0,0.3); }
+  .badge-gray { background: rgba(90,95,125,0.2); color: var(--text2); border: 1px solid var(--border); }
+
+  /* session timer (30-min limit) */
+  .session-timer-bar {
+    height: 3px; background: var(--surface3);
+    position: relative; overflow: hidden;
+  }
+  .session-timer-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent3), var(--accent));
+    transition: width 1s linear;
+  }
+  .session-timer-fill.warn { background: linear-gradient(90deg, var(--warn), var(--danger)); }
+
+  /* round timer */
+  .timer-block { display: flex; align-items: center; gap: 8px; }
+  .timer-display { font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); min-width: 56px; }
+  .timer-display.warning { color: var(--warn); animation: pulse 1s infinite; }
+  .timer-display.danger { color: var(--danger); animation: pulse 0.5s infinite; }
+
+  .positions-row { padding: 10px 24px; background: rgba(19,22,40,0.6); border-bottom: 1px solid var(--border); display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .position-tag { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; }
+  .position-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-you { background: var(--accent3); }
+  .dot-ai { background: var(--accent2); }
+  .position-label { color: var(--text2); }
+  .position-val { color: var(--text); font-weight: 600; }
+
+  /* session time remaining pill */
+  .session-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,159,67,0.12); border: 1px solid rgba(255,159,67,0.25);
+    border-radius: 20px; padding: 3px 10px; font-size: 0.78rem; font-weight: 700; color: var(--warn);
+  }
+  .session-pill.urgent { background: rgba(255,71,87,0.15); border-color: rgba(255,71,87,0.35); color: var(--danger); animation: pulse 1s infinite; }
+
+  /* chat */
+  .chat-area { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--bg); scroll-behavior: smooth; }
+  .msg { display: flex; gap: 12px; animation: slideIn 0.3s ease; max-width: 88%; }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; }
+  .msg-avatar { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 800; }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg, var(--accent2), #c0392b); }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, var(--accent), #8b5cf6); }
+  .msg.system .msg-avatar { background: var(--surface3); }
+  .msg-bubble { padding: 14px 18px; border-radius: 14px; font-size: 0.92rem; line-height: 1.65; }
+  .msg.ai .msg-bubble { background: var(--surface2); border: 1px solid var(--border); border-top-left-radius: 4px; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, rgba(108,99,255,0.25), rgba(139,92,246,0.2)); border: 1px solid rgba(108,99,255,0.3); border-top-right-radius: 4px; }
+  .msg.system .msg-bubble { background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.2); color: var(--gold); font-style: italic; font-size: 0.85rem; border-radius: 10px; }
+  .msg-meta { font-size: 0.72rem; color: var(--text3); margin-top: 5px; display: flex; gap: 8px; align-items: center; }
+  .msg.user .msg-meta { justify-content: flex-end; }
+  .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+  .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); animation: pulse 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  /* input */
+  .input-area { padding: 16px 24px; background: var(--surface); border-top: 1px solid var(--border); }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .input-box { flex: 1; padding: 14px 18px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 0.95rem; resize: none; outline: none; transition: border-color 0.2s; max-height: 140px; font-family: inherit; line-height: 1.5; }
+  .input-box:focus { border-color: var(--accent); }
+  .input-box::placeholder { color: var(--text3); }
+  .input-box:disabled { opacity: 0.4; }
+  .send-btn { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #8b5cf6); border: none; color: #fff; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; box-shadow: 0 4px 12px rgba(108,99,255,0.4); }
+  .send-btn:hover { transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .input-hints { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .hint-chip { padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; background: var(--surface3); border: 1px solid var(--border); color: var(--text2); cursor: pointer; transition: all 0.2s; }
+  .hint-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== PAYWALL OVERLAY ===== */
+  .paywall-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .paywall-card {
+    background: var(--surface);
+    border: 1px solid rgba(253,160,133,0.4);
+    border-radius: 22px; padding: 40px 36px;
+    max-width: 500px; width: 92%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 40px rgba(253,160,133,0.15);
+    text-align: center; animation: fadeIn 0.35s ease;
+  }
+  .paywall-icon { font-size: 3rem; margin-bottom: 16px; }
+  .paywall-card h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .paywall-card h2 .gold-text { background: linear-gradient(135deg, #f6d365, #fda085); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .paywall-card p { color: var(--text2); font-size: 0.95rem; line-height: 1.65; margin-bottom: 28px; }
+  .price-block { margin-bottom: 28px; }
+  .price-amount { font-size: 3rem; font-weight: 900; background: linear-gradient(135deg, #f6d365, #fda085); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .price-period { font-size: 0.9rem; color: var(--text2); margin-top: 4px; }
+  .price-sub { font-size: 0.8rem; color: var(--text3); margin-top: 2px; }
+  .perks-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; text-align: left; }
+  .perk-item { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--text2); }
+  .perk-check { width: 22px; height: 22px; border-radius: 50%; background: rgba(43,229,123,0.15); border: 1px solid rgba(43,229,123,0.4); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; color: var(--success); }
+  .paywall-divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .paywall-free-note { font-size: 0.8rem; color: var(--text3); margin-top: 14px; }
+
+  /* ===== SUBSCRIPTION SCREEN ===== */
+  #subscriptionScreen .sub-body { padding: 32px 28px; max-width: 700px; margin: 0 auto; }
+  .plan-card {
+    border-radius: var(--radius); padding: 28px;
+    margin-bottom: 16px; position: relative;
+    transition: all 0.2s; cursor: default;
+  }
+  .plan-free { background: var(--surface); border: 1px solid var(--border); }
+  .plan-pro { background: linear-gradient(135deg, rgba(246,211,101,0.08), rgba(253,160,133,0.08)); border: 1px solid rgba(253,160,133,0.35); }
+  .plan-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg,#f6d365,#fda085); color: #1a1200; font-size: 0.72rem; font-weight: 800; padding: 4px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+  .plan-name { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+  .plan-price { font-size: 2rem; font-weight: 900; margin-bottom: 16px; }
+  .plan-price small { font-size: 1rem; font-weight: 400; color: var(--text2); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .plan-features li { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text2); }
+  .plan-features li .f-icon { font-size: 1rem; width: 20px; text-align: center; }
+  .plan-features li.locked { opacity: 0.5; }
+  .current-tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: rgba(46,213,115,0.15); color: var(--success); border: 1px solid rgba(46,213,115,0.3); }
+
+  /* ===== FEEDBACK ===== */
+  .feedback-body { padding: 32px 28px; max-width: 840px; margin: 0 auto; width: 100%; }
+  .feedback-title { font-size: 2rem; font-weight: 900; margin-bottom: 6px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .feedback-sub { color: var(--text2); margin-bottom: 32px; }
+  .score-ring { width: 140px; height: 140px; position: relative; margin: 0 auto 24px; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .ring-bg { stroke: var(--surface3); }
+  .score-ring .score-val { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .score-ring .score-num { font-size: 2.2rem; font-weight: 900; display: block; }
+  .score-ring .score-lbl { font-size: 0.75rem; color: var(--text2); }
+  .scores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .score-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; }
+  .score-card .sc-label { font-size: 0.8rem; color: var(--text2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .score-card .sc-val { font-size: 1.8rem; font-weight: 800; }
+  .score-card .sc-bar { height: 4px; border-radius: 2px; background: var(--surface3); margin-top: 8px; overflow: hidden; }
+  .score-card .sc-fill { height: 100%; border-radius: 2px; transition: width 1.2s ease; }
+  .score-card.logic .sc-val { color: var(--accent); }
+  .score-card.logic .sc-fill { background: var(--accent); }
+  .score-card.clarity .sc-val { color: var(--accent3); }
+  .score-card.clarity .sc-fill { background: var(--accent3); }
+  .score-card.persuasion .sc-val { color: var(--warn); }
+  .score-card.persuasion .sc-fill { background: var(--warn); }
+  .score-card.engagement .sc-val { color: var(--accent2); }
+  .score-card.engagement .sc-fill { background: var(--accent2); }
+  .feedback-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+  .feedback-section h3 { font-size: 0.88rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .feedback-section p { color: var(--text2); line-height: 1.7; font-size: 0.92rem; }
+  .feedback-section ul { color: var(--text2); padding-left: 20px; margin-top: 8px; }
+  .feedback-section li { margin-bottom: 8px; font-size: 0.92rem; line-height: 1.6; }
+  .fallacy-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: rgba(255,71,87,0.15); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); margin: 3px; }
+  .strength-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: rgba(43,229,123,0.15); color: var(--success); border: 1px solid rgba(43,229,123,0.3); margin: 3px; }
+  .feedback-actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+
+  /* ===== STATS ===== */
+  .stats-body { padding: 32px 28px; max-width: 840px; margin: 0 auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+  .stat-card .stat-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .stat-card .stat-val { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .stat-card .stat-lbl { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; }
+  .history-item .h-score { width: 50px; height: 50px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 800; flex-shrink: 0; }
+  .history-item .h-info { flex: 1; }
+  .history-item .h-topic { font-weight: 600; font-size: 0.92rem; }
+  .history-item .h-meta { font-size: 0.78rem; color: var(--text3); margin-top: 4px; }
+  .history-item .h-badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  /* ===== LOADER ===== */
+  .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; backdrop-filter: blur(4px); }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 32px; max-width: 480px; width: 90%; box-shadow: var(--shadow); }
+  .modal h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+  .modal p { color: var(--text2); font-size: 0.92rem; line-height: 1.6; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .api-notice { background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.3); border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; font-size: 0.85rem; color: var(--text2); display: flex; align-items: flex-start; gap: 10px; }
+  .api-notice .api-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .key-input-row { display: flex; gap: 8px; margin-top: 12px; }
+  .key-input-row input { flex: 1; padding: 10px 14px; background: var(--surface3); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.88rem; outline: none; font-family: monospace; }
+  .key-input-row input:focus { border-color: var(--accent); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 12px 16px; }
+    .home-body, .setup-body, .feedback-body, .stats-body { padding: 20px 16px; }
+    .chat-area { padding: 16px; }
+    .input-area { padding: 12px 16px; }
+    .debate-header { padding: 10px 16px; }
+    .paywall-card { padding: 28px 20px; }
+    .price-amount { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- =========== HOME =========== -->
+  <div id="homeScreen" class="screen active">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <div class="header-actions">
+        <div id="homeSubBadge" style="display:none;"></div>
+        <button class="btn-icon" onclick="showStats()" title="Progress">📊</button>
+        <button class="btn-icon" onclick="showSubscription()" title="Subscription">👑</button>
+        <button class="btn-icon" onclick="showApiKeyModal()" title="API Key">🔑</button>
+      </div>
+    </div>
+    <div id="homeBanner"></div>
+
+    <div class="home-hero">
+      <h1>Master the Art of<br><span class="highlight">Argumentation</span></h1>
+      <p>Train with an intelligent AI debate opponent. Sharpen your reasoning, logic, and communication skills through challenging real-time debates.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val" id="homeTotalDebates">0</div><div class="hero-stat-lbl">Debates</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="homeAvgScore">—</div><div class="hero-stat-lbl">Avg Score</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="homeStreak">0🔥</div><div class="hero-stat-lbl">Day Streak</div></div>
+      </div>
+      <button class="btn btn-primary" style="font-size:1.05rem;padding:14px 32px;animation:glow 2s infinite;" onclick="showSetup()">⚔️ Start a Debate</button>
+    </div>
+
+    <div class="home-body">
+      <div class="section-title">Practice Modes</div>
+      <div class="quick-grid">
+        <div class="quick-card" onclick="startQuickDebate('casual')">
+          <div class="icon">💬</div><h3>Casual Debate</h3>
+          <p>Relaxed back-and-forth on any topic. No timer, no pressure.</p>
+        </div>
+        <div class="quick-card" onclick="handleProFeature('timed')">
+          <div class="icon">⏱️</div><h3>Timed Mode</h3>
+          <p>Race against the clock. 90 seconds per argument.</p>
+          <div id="timedLock"></div>
+        </div>
+        <div class="quick-card" onclick="showPractice()">
+          <div class="icon">🎓</div><h3>Practice Mode</h3>
+          <p>Learn argument structure before jumping into a debate.</p>
+        </div>
+        <div class="quick-card" onclick="handleProFeature('rapid')">
+          <div class="icon">⚡</div><h3>Rapid-Fire</h3>
+          <p>Quick 1-line exchanges. Think fast, argue faster.</p>
+          <div id="rapidLock"></div>
+        </div>
+      </div>
+
+      <div class="section-title">Featured Topics</div>
+      <div class="topics-grid" id="featuredTopics"></div>
+    </div>
+  </div>
+
+  <!-- =========== SETUP =========== -->
+  <div id="setupScreen" class="screen">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <button class="btn btn-secondary btn-sm" onclick="showHome()">← Back</button>
+    </div>
+    <div class="setup-body">
+      <div class="setup-title">Configure Your Debate</div>
+      <div class="setup-sub">Choose your topic, set difficulty, and define the rules.</div>
+
+      <div class="setup-section">
+        <label class="form-label">📌 Choose a Topic</label>
+        <div class="topics-grid" id="setupTopics"></div>
+        <div style="margin-top:12px;">
+          <input type="text" class="custom-input" id="customTopicInput"
+            placeholder="Or type your own topic... (e.g. 'Social media causes more harm than good')"
+            oninput="onCustomTopic(this.value)">
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <label class="form-label">🎯 AI Difficulty</label>
+        <div class="options-row" id="difficultyOpts">
+          <div class="option-pill selected" data-group="diff" data-val="beginner" onclick="selectOpt(this,'diff')">🌱 Beginner</div>
+          <div class="option-pill" data-group="diff" data-val="intermediate" onclick="selectOpt(this,'diff')">⚡ Intermediate</div>
+          <div class="option-pill pro-only" data-group="diff" data-val="advanced" onclick="selectOptPro(this,'diff','advanced')">🔥 Advanced <span class="pill-lock">PRO</span></div>
+          <div class="option-pill pro-only danger" data-group="diff" data-val="expert" onclick="selectOptPro(this,'diff','expert')">💀 Expert <span class="pill-lock">PRO</span></div>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <label class="form-label">🎭 Debate Style</label>
+        <div class="options-row" id="styleOpts">
+          <div class="option-pill selected" data-group="style" data-val="formal" onclick="selectOpt(this,'style')">🏛️ Formal</div>
+          <div class="option-pill" data-group="style" data-val="casual" onclick="selectOpt(this,'style')">💬 Casual</div>
+          <div class="option-pill pro-only" data-group="style" data-val="rapid" onclick="selectOptPro(this,'style','rapid')">⚡ Rapid-Fire <span class="pill-lock">PRO</span></div>
+          <div class="option-pill pro-only" data-group="style" data-val="socratic" onclick="selectOptPro(this,'style','socratic')">🔍 Socratic <span class="pill-lock">PRO</span></div>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <label class="form-label">⏱️ Mode</label>
+        <div class="options-row" id="modeOpts">
+          <div class="option-pill selected" data-group="mode" data-val="casual" onclick="selectOpt(this,'mode')">🕊️ No Timer</div>
+          <div class="option-pill pro-only" data-group="mode" data-val="timed" onclick="selectOptPro(this,'mode','timed')">⏱️ Timed (90s) <span class="pill-lock">PRO</span></div>
+          <div class="option-pill pro-only" data-group="mode" data-val="rapid" onclick="selectOptPro(this,'mode','rapid')">⚡ Rapid (30s) <span class="pill-lock">PRO</span></div>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <label class="form-label">🏆 Your Position</label>
+        <div class="options-row" id="posOpts">
+          <div class="option-pill selected green" data-group="pos" data-val="for" onclick="selectOpt(this,'pos')">✅ FOR the topic</div>
+          <div class="option-pill danger" data-group="pos" data-val="against" onclick="selectOpt(this,'pos')">❌ AGAINST the topic</div>
+          <div class="option-pill" data-group="pos" data-val="random" onclick="selectOpt(this,'pos')">🎲 Surprise me</div>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <div id="setupTopicPreview" style="color:var(--text2);font-size:0.88rem;"></div>
+        <button class="btn btn-primary" onclick="startDebate()">⚔️ Begin Debate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== PRACTICE =========== -->
+  <div id="practiceScreen" class="screen">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <button class="btn btn-secondary btn-sm" onclick="showHome()">← Back</button>
+    </div>
+    <div class="practice-body">
+      <div class="setup-title">🎓 Debate Fundamentals</div>
+      <div class="setup-sub">Master these principles before your next debate.</div>
+      <div class="practice-step">
+        <h3>1. The PEEL Structure</h3>
+        <p><strong>Point → Evidence → Explanation → Link</strong></p>
+        <ul>
+          <li><strong>Point:</strong> State your argument clearly in one sentence.</li>
+          <li><strong>Evidence:</strong> Provide a fact, statistic, or example that supports it.</li>
+          <li><strong>Explanation:</strong> Explain why the evidence supports your point.</li>
+          <li><strong>Link:</strong> Connect back to the main topic or counter the opposition.</li>
+        </ul>
+      </div>
+      <div class="practice-step" style="border-left-color:var(--accent3);">
+        <h3>2. Logical Fallacies to Avoid</h3>
+        <ul>
+          <li><strong>Ad Hominem:</strong> Attacking the person, not their argument.</li>
+          <li><strong>Straw Man:</strong> Misrepresenting someone's argument to make it easier to attack.</li>
+          <li><strong>False Dichotomy:</strong> Presenting only two options when more exist.</li>
+          <li><strong>Slippery Slope:</strong> Assuming one event leads to extreme consequences without justification.</li>
+          <li><strong>Appeal to Authority:</strong> Using authority as evidence without supporting data.</li>
+        </ul>
+      </div>
+      <div class="practice-step" style="border-left-color:var(--accent2);">
+        <h3>3. Effective Counterarguments</h3>
+        <ul>
+          <li><strong>Acknowledge first:</strong> "While it's true that X, the reality is..."</li>
+          <li><strong>Reframe:</strong> "This actually proves my point because..."</li>
+          <li><strong>Challenge the evidence:</strong> "That statistic is misleading because..."</li>
+          <li><strong>Expose the assumption:</strong> "This assumes X, but in reality..."</li>
+        </ul>
+      </div>
+      <div class="practice-step" style="border-left-color:var(--warn);">
+        <h3>4. Persuasion Techniques</h3>
+        <ul>
+          <li><strong>Ethos (Credibility):</strong> Establish why your position is informed and trustworthy.</li>
+          <li><strong>Pathos (Emotion):</strong> Use relatable examples to create emotional resonance.</li>
+          <li><strong>Logos (Logic):</strong> Use data, evidence, and clear reasoning to support claims.</li>
+          <li><strong>Rhetorical questions:</strong> "Can we really afford to ignore this?"</li>
+        </ul>
+      </div>
+      <div style="margin-top:28px;display:flex;gap:12px;">
+        <button class="btn btn-primary" onclick="showSetup()">I'm Ready to Debate ⚔️</button>
+        <button class="btn btn-secondary" onclick="showHome()">Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== DEBATE =========== -->
+  <div id="debateScreen" class="screen">
+    <div class="debate-header">
+      <div class="debate-topic">Topic: <span id="debateTopicLabel">—</span></div>
+      <div class="debate-badges">
+        <span class="badge badge-purple" id="diffBadge">—</span>
+        <span class="badge badge-gray" id="styleBadge">—</span>
+        <span class="badge badge-gold" id="roundBadge">Round 1</span>
+      </div>
+      <div class="timer-block" id="timerBlock" style="display:none;">
+        <span>⏱️</span><span class="timer-display" id="timerDisplay">1:30</span>
+      </div>
+      <div class="session-pill" id="sessionPill">🕐 <span id="sessionTimeLeft">30:00</span></div>
+      <button class="btn btn-secondary btn-sm" onclick="confirmEndDebate()">End Debate</button>
+    </div>
+    <div class="session-timer-bar"><div class="session-timer-fill" id="sessionTimerFill" style="width:100%"></div></div>
+
+    <div class="positions-row">
+      <div class="position-tag">
+        <div class="position-dot dot-you"></div>
+        <span class="position-label">You:</span>
+        <span class="position-val" id="yourPosition">FOR</span>
+      </div>
+      <div style="color:var(--border)">|</div>
+      <div class="position-tag">
+        <div class="position-dot dot-ai"></div>
+        <span class="position-label">AI:</span>
+        <span class="position-val" id="aiPosition">AGAINST</span>
+      </div>
+      <div style="color:var(--border)">|</div>
+      <div class="position-tag">
+        <span class="position-label">Arguments:</span>
+        <span class="position-val" id="argCount">0</span>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="input-area">
+      <div class="input-row">
+        <textarea class="input-box" id="userInput" rows="1"
+          placeholder="Make your argument..."
+          onkeydown="handleInputKey(event)"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendArgument()">➤</button>
+      </div>
+      <div class="input-hints">
+        <div class="hint-chip" onclick="useHint('Provide evidence for your claim')">📊 Request Evidence</div>
+        <div class="hint-chip" onclick="useHint('I challenge your last argument because...')">⚡ Challenge</div>
+        <div class="hint-chip" onclick="useHint('I concede that point, however...')">🔄 Concede & Redirect</div>
+        <div class="hint-chip" onclick="confirmEndDebate()">🏁 Finish Debate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== FEEDBACK =========== -->
+  <div id="feedbackScreen" class="screen">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" onclick="showHome()">🏠 Home</button>
+      </div>
+    </div>
+    <div class="feedback-body" id="feedbackBody"></div>
+  </div>
+
+  <!-- =========== STATS =========== -->
+  <div id="statsScreen" class="screen">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <button class="btn btn-secondary btn-sm" onclick="showHome()">← Back</button>
+    </div>
+    <div class="stats-body">
+      <div class="setup-title">📊 Your Progress</div>
+      <div class="setup-sub">Track your improvement over time.</div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="section-title">Recent Debates</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- =========== SUBSCRIPTION =========== -->
+  <div id="subscriptionScreen" class="screen">
+    <div class="header">
+      <div class="logo"><div class="logo-icon">⚔️</div><span>Debate</span>Trainer</div>
+      <button class="btn btn-secondary btn-sm" onclick="showHome()">← Back</button>
+    </div>
+    <div class="sub-body">
+      <div class="setup-title">👑 Upgrade to Pro</div>
+      <div class="setup-sub" id="subStatusLine">Unlock unlimited debates and all premium features.</div>
+
+      <!-- Free Plan -->
+      <div class="plan-card plan-free" style="margin-top:24px;">
+        <div class="plan-name">🆓 Free Plan</div>
+        <div class="plan-price">$0 <small>/ month</small></div>
+        <ul class="plan-features">
+          <li><span class="f-icon">✅</span> 30-minute session limit per debate</li>
+          <li><span class="f-icon">✅</span> Beginner & Intermediate difficulty</li>
+          <li><span class="f-icon">✅</span> Formal & Casual debate styles</li>
+          <li><span class="f-icon">✅</span> All 12 built-in topics</li>
+          <li><span class="f-icon">✅</span> AI feedback & scoring</li>
+          <li class="locked"><span class="f-icon">🔒</span> Advanced & Expert difficulty</li>
+          <li class="locked"><span class="f-icon">🔒</span> Timed & Rapid-Fire modes</li>
+          <li class="locked"><span class="f-icon">🔒</span> Socratic & Rapid-Fire styles</li>
+          <li class="locked"><span class="f-icon">🔒</span> Unlimited session time</li>
+        </ul>
+        <div id="freePlanAction"></div>
+      </div>
+
+      <!-- Pro Plan -->
+      <div class="plan-card plan-pro" style="margin-top:28px;">
+        <div class="plan-badge">⭐ Most Popular</div>
+        <div class="plan-name" style="background:linear-gradient(135deg,#f6d365,#fda085);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">✨ Pro Plan</div>
+        <div class="plan-price" style="background:linear-gradient(135deg,#f6d365,#fda085);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">$4.99 <small style="color:var(--text2)">/ month</small></div>
+        <ul class="plan-features">
+          <li><span class="f-icon">🔥</span> <strong>Unlimited debate time</strong></li>
+          <li><span class="f-icon">💀</span> Advanced & Expert AI difficulty</li>
+          <li><span class="f-icon">⚡</span> Timed & Rapid-Fire modes</li>
+          <li><span class="f-icon">🔍</span> Socratic debate style</li>
+          <li><span class="f-icon">📊</span> Detailed progress analytics</li>
+          <li><span class="f-icon">🏆</span> Full debate history (unlimited)</li>
+          <li><span class="f-icon">🎯</span> Priority AI response quality</li>
+        </ul>
+        <div id="proPlanAction"></div>
+      </div>
+
+      <p style="color:var(--text3);font-size:0.8rem;text-align:center;margin-top:16px;">
+        🔒 Payments are secure. Cancel anytime. No hidden fees.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div id="modalOverlay" class="modal-overlay" style="display:none;" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <h2 id="modalTitle"></h2>
+    <p id="modalMsg"></p>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Paywall Overlay -->
+<div id="paywallOverlay" class="paywall-overlay" style="display:none;">
+  <div class="paywall-card">
+    <div class="paywall-icon">⏰</div>
+    <h2>Your 30-Minute<br><span class="gold-text">Trial Has Ended</span></h2>
+    <p>You've used your free 30-minute debate session. Upgrade to <strong>Pro</strong> for just <strong>$4.99/month</strong> and get unlimited debate time plus all premium features.</p>
+    <div class="price-block">
+      <div class="price-amount">$4.99</div>
+      <div class="price-period">per month · billed monthly</div>
+      <div class="price-sub">Cancel anytime · Instant access</div>
+    </div>
+    <div class="perks-list">
+      <div class="perk-item"><div class="perk-check">✓</div> Unlimited debate sessions — no time caps</div>
+      <div class="perk-item"><div class="perk-check">✓</div> Advanced & Expert AI difficulty levels</div>
+      <div class="perk-item"><div class="perk-check">✓</div> Timed mode, Rapid-Fire & Socratic styles</div>
+      <div class="perk-item"><div class="perk-check">✓</div> Full analytics & progress tracking</div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center;font-size:1.05rem;padding:15px;" onclick="handleUpgradeClick()">
+      👑 Upgrade to Pro — $4.99/mo
+    </button>
+    <div class="paywall-divider"></div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="paywallContinueFree()">
+      Continue with Free Plan
+    </button>
+    <div class="paywall-free-note">Free plan: 30 min per session · limited features</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  CONSTANTS
+// ============================================================
+const FREE_SESSION_LIMIT = 30 * 60; // 30 minutes in seconds
+
+const TOPICS = [
+  { id:'ai_jobs',        icon:'🤖', name:'AI Will Replace Most Jobs',                    cat:'Technology'  },
+  { id:'social_media',   icon:'📱', name:'Social Media Does More Harm Than Good',        cat:'Society'     },
+  { id:'school_uniforms',icon:'👕', name:'School Uniforms Should Be Mandatory',          cat:'Education'   },
+  { id:'climate',        icon:'🌍', name:'Carbon Tax Is the Best Climate Solution',       cat:'Environment' },
+  { id:'remote_work',    icon:'💻', name:'Remote Work Is Better Than Office Work',        cat:'Work'        },
+  { id:'crypto',         icon:'₿',  name:'Cryptocurrency Will Replace Traditional Money', cat:'Finance'     },
+  { id:'death_penalty',  icon:'⚖️', name:'Capital Punishment Is Ever Justified',         cat:'Justice'     },
+  { id:'universal_income',icon:'💰',name:'Universal Basic Income Should Be Implemented',  cat:'Economics'   },
+  { id:'zoos',           icon:'🦁', name:'Zoos Are Ethical and Beneficial',               cat:'Ethics'      },
+  { id:'space',          icon:'🚀', name:'Space Exploration Over Earth Problems',          cat:'Science'     },
+  { id:'homework',       icon:'📚', name:'Homework Does More Harm Than Good',             cat:'Education'   },
+  { id:'veganism',       icon:'🥗', name:'Everyone Should Adopt a Vegan Lifestyle',       cat:'Ethics'      },
+];
+
+const DIFFICULTY_PROMPTS = {
+  beginner:     'You are a friendly debate partner. Use simple language, make clear arguments, and occasionally let the user score valid points. Be encouraging. Keep responses to 2-3 sentences.',
+  intermediate: 'You are a skilled debater. Use evidence and logical reasoning. Challenge weak arguments directly. Keep responses focused and around 3-4 sentences.',
+  advanced:     'You are an expert debater. Use sophisticated rhetoric, cite real-world evidence, expose logical fallacies immediately, and maintain consistent pressure. 4-5 sentences per response.',
+  expert:       'You are a master debater and rhetorical expert. Use advanced argumentation techniques including Socratic questioning, expose every logical fallacy, use compelling real evidence, and never concede ground without a superior counter. 4-6 sentences, highly persuasive.'
+};
+
+const STYLE_PROMPTS = {
+  formal:   'Use formal, structured debate language. Reference argument structure clearly.',
+  casual:   'Use conversational, natural language. Be direct and engaging.',
+  rapid:    'Be extremely concise — 1-2 punchy sentences maximum per response.',
+  socratic: 'Use primarily questions to expose weaknesses in the arguments. Challenge every assumption.'
+};
+
+// Pro-locked features
+const PRO_DIFFICULTIES = ['advanced', 'expert'];
+const PRO_STYLES       = ['rapid', 'socratic'];
+const PRO_MODES        = ['timed', 'rapid'];
+
+// ============================================================
+//  STATE
+// ============================================================
+let state = {
+  apiKey:    localStorage.getItem('debate_api_key') || '',
+  isPro:     localStorage.getItem('debate_is_pro') === 'true',
+  stats:     JSON.parse(localStorage.getItem('debate_stats') || '{"debates":[],"streak":0,"lastDebate":null}'),
+  currentDebate: null,
+  roundTimer: null,
+  timerLeft:  90,
+  sessionTimer: null,
+  sessionLeft:  FREE_SESSION_LIMIT,
+  isLoading:  false
+};
+
+// ============================================================
+//  INIT
+// ============================================================
+window.onload = () => {
+  renderFeaturedTopics();
+  renderSetupTopics();
+  updateHomeStats();
+  updateHomeLocks();
+  renderSubScreen();
+};
+
+function updateHomeLocks() {
+  // Quick-mode lock icons
+  ['timedLock','rapidLock'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = state.isPro ? '' : '<div class="pro-lock">PRO</div>';
+  });
+  // Pro badge in header
+  const badge = document.getElementById('homeSubBadge');
+  if (state.isPro) {
+    badge.style.display = 'flex';
+    badge.innerHTML = '<span style="background:linear-gradient(135deg,#f6d365,#fda085);color:#1a1200;font-size:0.75rem;font-weight:800;padding:4px 12px;border-radius:20px;">👑 PRO</span>';
+  } else {
+    badge.style.display = 'none';
+  }
+  // Trial banner
+  const banner = document.getElementById('homeBanner');
+  if (!state.isPro) {
+    banner.innerHTML = `
+      <div class="trial-banner">
+        <div class="trial-banner-left">
+          <span>⏱️</span>
+          <span class="trial-text"><strong>Free Plan</strong> — 30-minute session limit per debate</span>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="showSubscription()">👑 Upgrade — $4.99/mo</button>
+      </div>
+    `;
+  } else {
+    banner.innerHTML = '';
+  }
+}
+
+function renderFeaturedTopics() {
+  document.getElementById('featuredTopics').innerHTML =
+    TOPICS.slice(0,6).map(t => `
+      <div class="topic-card" onclick="quickStartTopic('${t.id}')">
+        <div class="t-icon">${t.icon}</div>
+        <div class="t-text"><div class="t-name">${t.name}</div><div class="t-cat">${t.cat}</div></div>
+      </div>`).join('');
+}
+
+function renderSetupTopics() {
+  document.getElementById('setupTopics').innerHTML =
+    TOPICS.map(t => `
+      <div class="topic-card" id="tc_${t.id}" onclick="selectTopic('${t.id}')">
+        <div class="t-icon">${t.icon}</div>
+        <div class="t-text"><div class="t-name">${t.name}</div><div class="t-cat">${t.cat}</div></div>
+      </div>`).join('');
+}
+
+function updateHomeStats() {
+  const s = state.stats;
+  document.getElementById('homeTotalDebates').textContent = s.debates.length;
+  document.getElementById('homeAvgScore').textContent = s.debates.length
+    ? Math.round(s.debates.reduce((a,d) => a+d.totalScore,0) / s.debates.length)
+    : '—';
+  document.getElementById('homeStreak').textContent = (s.streak||0)+'🔥';
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showHome()         { updateHomeStats(); updateHomeLocks(); showScreen('homeScreen'); }
+function showSetup()        { showScreen('setupScreen'); }
+function showPractice()     { showScreen('practiceScreen'); }
+function showStats()        { renderStats(); showScreen('statsScreen'); }
+function showSubscription() { renderSubScreen(); showScreen('subscriptionScreen'); }
+
+// ============================================================
+//  SUBSCRIPTION
+// ============================================================
+function renderSubScreen() {
+  const freePlanAction = document.getElementById('freePlanAction');
+  const proPlanAction  = document.getElementById('proPlanAction');
+  const subStatus      = document.getElementById('subStatusLine');
+  if (!freePlanAction || !proPlanAction) return;
+
+  if (state.isPro) {
+    subStatus.textContent = '✅ You are on the Pro plan. All features unlocked!';
+    freePlanAction.innerHTML = '';
+    proPlanAction.innerHTML = `
+      <span class="current-tag">✓ Current Plan</span>
+      <button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="cancelPro()">Cancel Subscription</button>
+    `;
+  } else {
+    subStatus.textContent = 'Unlock unlimited debates and all premium features.';
+    freePlanAction.innerHTML = '<span class="current-tag">✓ Current Plan</span>';
+    proPlanAction.innerHTML = `
+      <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="handleUpgradeClick()">
+        👑 Upgrade Now — $4.99/mo
+      </button>`;
+  }
+}
+
+function handleUpgradeClick() {
+  // In a real app this would open a Stripe checkout.
+  // For demo: simulate successful subscription.
+  showModal('💳 Subscribe to Pro', 'In a live app, this would open a secure Stripe checkout. For this demo, click "Activate Pro" to simulate a successful subscription.', [
+    { label: 'Cancel', cls: 'btn-secondary', action: 'closeModalFn()' },
+    { label: '✅ Activate Pro (Demo)', cls: 'btn-gold', action: 'activatePro()' }
+  ]);
+}
+
+function activatePro() {
+  state.isPro = true;
+  localStorage.setItem('debate_is_pro', 'true');
+  closeModalFn();
+  document.getElementById('paywallOverlay').style.display = 'none';
+  renderSubScreen();
+  updateHomeLocks();
+  showModal('🎉 Welcome to Pro!', 'You now have unlimited debate time and access to all premium features. Go crush some debates! 💪', [
+    { label: '⚔️ Start Debating', cls: 'btn-gold', action: 'closeModalFn(); showSetup();' }
+  ]);
+}
+
+function cancelPro() {
+  showModal('Cancel Subscription', 'Are you sure you want to cancel your Pro subscription? You\'ll lose unlimited time and premium features at the end of your billing cycle.', [
+    { label: 'Keep Pro', cls: 'btn-primary', action: 'closeModalFn()' },
+    { label: 'Cancel Subscription', cls: 'btn-secondary', action: 'confirmCancelPro()' }
+  ]);
+}
+
+function confirmCancelPro() {
+  state.isPro = false;
+  localStorage.setItem('debate_is_pro', 'false');
+  closeModalFn();
+  renderSubScreen();
+  updateHomeLocks();
+}
+
+// ============================================================
+//  PRO GATE
+// ============================================================
+function handleProFeature(mode) {
+  if (state.isPro) { startQuickDebate(mode); return; }
+  showPaywallForFeature('This feature requires the Pro plan.');
+}
+
+function showPaywallForFeature(msg) {
+  document.getElementById('paywallOverlay').style.display = 'flex';
+}
+
+function paywallContinueFree() {
+  document.getElementById('paywallOverlay').style.display = 'none';
+  // If mid-debate, end it
+  if (state.currentDebate) {
+    stopSessionTimer();
+    endDebate();
+  } else {
+    showHome();
+  }
+}
+
+// ============================================================
+//  SETUP HELPERS
+// ============================================================
+let setupState = {
+  topicId: null, topicText: '', difficulty: 'beginner',
+  style: 'formal', mode: 'casual', position: 'for'
+};
+
+function selectTopic(id) {
+  document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('tc_'+id)?.classList.add('selected');
+  const t = TOPICS.find(x => x.id===id);
+  setupState.topicId = id; setupState.topicText = t.name;
+  document.getElementById('customTopicInput').value = '';
+  document.getElementById('setupTopicPreview').textContent = '📌 '+t.name;
+}
+
+function onCustomTopic(val) {
+  if (val.trim()) {
+    document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+    setupState.topicId = 'custom'; setupState.topicText = val.trim();
+    document.getElementById('setupTopicPreview').textContent = '📌 '+val.trim();
+  }
+}
+
+function selectOpt(el, group) {
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  const key = {diff:'difficulty',style:'style',mode:'mode',pos:'position'}[group];
+  setupState[key] = el.dataset.val;
+}
+
+function selectOptPro(el, group, val) {
+  if (!state.isPro) { showPaywallForFeature('This option requires the Pro plan.'); return; }
+  selectOpt(el, group);
+}
+
+function startQuickDebate(mode) {
+  setupState.mode = mode;
+  setupState.difficulty = 'intermediate';
+  setupState.style = mode === 'rapid' ? 'rapid' : 'casual';
+  if (!setupState.topicText) setupState.topicText = TOPICS[Math.floor(Math.random()*TOPICS.length)].name;
+  setupState.position = Math.random()>0.5 ? 'for' : 'against';
+  startDebate();
+}
+
+function quickStartTopic(id) {
+  const t = TOPICS.find(x => x.id===id);
+  setupState.topicText = t.name; setupState.topicId = id;
+  showSetup();
+  setTimeout(() => selectTopic(id), 100);
+}
+
+// ============================================================
+//  DEBATE ENGINE
+// ============================================================
+function startDebate() {
+  if (!state.apiKey) { showApiKeyModal(); return; }
+  if (!setupState.topicText) {
+    showModal('No Topic Selected','Please select or type a debate topic first.',[
+      {label:'OK',cls:'btn-primary',action:'closeModalFn()'}
+    ]); return;
+  }
+
+  // Enforce pro gates
+  if (!state.isPro && PRO_DIFFICULTIES.includes(setupState.difficulty)) { showPaywallForFeature(); return; }
+  if (!state.isPro && PRO_STYLES.includes(setupState.style))            { showPaywallForFeature(); return; }
+  if (!state.isPro && PRO_MODES.includes(setupState.mode))              { showPaywallForFeature(); return; }
+
+  let pos = setupState.position;
+  if (pos==='random') pos = Math.random()>0.5 ? 'for' : 'against';
+  const aiPos = pos==='for' ? 'against' : 'for';
+
+  state.currentDebate = {
+    topic: setupState.topicText, difficulty: setupState.difficulty,
+    style: setupState.style, mode: setupState.mode,
+    userPosition: pos, aiPosition: aiPos,
+    messages: [], round: 1, startTime: Date.now()
+  };
+
+  // UI labels
+  document.getElementById('debateTopicLabel').textContent = setupState.topicText;
+  document.getElementById('diffBadge').textContent = {beginner:'🌱 Beginner',intermediate:'⚡ Intermediate',advanced:'🔥 Advanced',expert:'💀 Expert'}[setupState.difficulty];
+  document.getElementById('styleBadge').textContent = {formal:'🏛️ Formal',casual:'💬 Casual',rapid:'⚡ Rapid',socratic:'🔍 Socratic'}[setupState.style];
+  document.getElementById('yourPosition').textContent = pos.toUpperCase()+' the topic';
+  document.getElementById('aiPosition').textContent   = aiPos.toUpperCase()+' the topic';
+  document.getElementById('argCount').textContent     = '0';
+
+  // Round timer
+  if (setupState.mode !== 'casual') {
+    state.timerLeft = setupState.mode==='rapid' ? 30 : 90;
+    document.getElementById('timerBlock').style.display = 'flex';
+    updateTimerDisplay();
+  } else {
+    document.getElementById('timerBlock').style.display = 'none';
+  }
+
+  document.getElementById('chatArea').innerHTML = '';
+  showScreen('debateScreen');
+
+  // Start 30-min session timer (free only)
+  startSessionTimer();
+
+  addSystemMessage(`Debate started! You are arguing ${pos.toUpperCase()} the topic. The AI will argue ${aiPos.toUpperCase()}. Make your opening argument!`);
+  generateAIOpening();
+}
+
+// ============================================================
+//  SESSION TIMER (30-min free limit)
+// ============================================================
+function startSessionTimer() {
+  clearInterval(state.sessionTimer);
+  state.sessionLeft = state.isPro ? Infinity : FREE_SESSION_LIMIT;
+
+  if (state.isPro) {
+    document.getElementById('sessionPill').style.display = 'none';
+    document.getElementById('sessionTimerFill').style.width = '100%';
+    return;
+  }
+
+  document.getElementById('sessionPill').style.display = 'flex';
+  updateSessionDisplay();
+
+  state.sessionTimer = setInterval(() => {
+    state.sessionLeft--;
+    updateSessionDisplay();
+    if (state.sessionLeft <= 0) {
+      clearInterval(state.sessionTimer);
+      triggerSessionExpiry();
+    }
+  }, 1000);
+}
+
+function stopSessionTimer() { clearInterval(state.sessionTimer); }
+
+function updateSessionDisplay() {
+  if (state.isPro) return;
+  const m = Math.floor(state.sessionLeft / 60);
+  const s = state.sessionLeft % 60;
+  const display = `${m}:${s.toString().padStart(2,'0')}`;
+  document.getElementById('sessionTimeLeft').textContent = display;
+
+  const pct = (state.sessionLeft / FREE_SESSION_LIMIT) * 100;
+  const fill = document.getElementById('sessionTimerFill');
+  fill.style.width = pct + '%';
+
+  const pill = document.getElementById('sessionPill');
+  if (state.sessionLeft <= 300) { // last 5 min
+    fill.classList.add('warn');
+    pill.classList.add('urgent');
+  }
+}
+
+function triggerSessionExpiry() {
+  stopRoundTimer();
+  // Disable input
+  document.getElementById('userInput').disabled = true;
+  document.getElementById('sendBtn').disabled = true;
+  addSystemMessage('⏰ Your 30-minute free session has ended. Upgrade to Pro for unlimited time!');
+  // Show paywall after short delay
+  setTimeout(() => {
+    document.getElementById('paywallOverlay').style.display = 'flex';
+  }, 1200);
+}
+
+// ============================================================
+//  ROUND TIMER
+// ============================================================
+function startRoundTimer() {
+  clearInterval(state.roundTimer);
+  state.roundTimer = setInterval(() => {
+    state.timerLeft--;
+    updateTimerDisplay();
+    if (state.timerLeft <= 0) {
+      clearInterval(state.roundTimer);
+      addSystemMessage('⏰ Time\'s up! Submit your argument now.');
+    }
+  }, 1000);
+}
+
+function stopRoundTimer() { clearInterval(state.roundTimer); }
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timerDisplay');
+  const m = Math.floor(state.timerLeft/60);
+  const s = state.timerLeft%60;
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  el.className = state.timerLeft<=10 ? 'timer-display danger' : state.timerLeft<=30 ? 'timer-display warning' : 'timer-display';
+}
+
+// ============================================================
+//  AI
+// ============================================================
+function buildSystemPrompt() {
+  const d = state.currentDebate;
+  return `You are an AI debate opponent arguing ${d.aiPosition.toUpperCase()} the topic: "${d.topic}".
+${DIFFICULTY_PROMPTS[d.difficulty]}
+${STYLE_PROMPTS[d.style]}
+RULES: Stay in character. Never agree with the user's overall position. Counter every argument directly. Do NOT use markdown or bullet points. Be challenging but intellectually honest. Point out logical fallacies by name when they occur.`;
+}
+
+function generateAIOpening() {
+  const d = state.currentDebate;
+  const prompt = `This debate just started. I am arguing ${d.aiPosition} the topic: "${d.topic}". Give a compelling opening statement in ${d.style==='rapid'?'1-2 sentences':'3-4 sentences'}. Be direct and forceful. No markdown.`;
+  callGemini([{role:'user',parts:[{text:prompt}]}], buildSystemPrompt(), text => {
+    addAIMessage(text);
+  });
+}
+
+function sendArgument() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || state.isLoading) return;
+  if (state.sessionLeft <= 0 && !state.isPro) return; // session expired
+  input.value = ''; input.style.height = 'auto';
+
+  const d = state.currentDebate;
+  d.round++;
+  d.messages.push({role:'user', content:text, timestamp:Date.now()});
+  addUserMessage(text);
+  document.getElementById('argCount').textContent = d.messages.filter(m=>m.role==='user').length;
+  stopRoundTimer();
+
+  // Build history
+  const history = [];
+  const aiMsgs   = d.messages.filter(m => m.role==='ai');
+  const userMsgs = d.messages.filter(m => m.role==='user');
+  const openingPrompt = `This debate just started. I am arguing ${d.aiPosition} the topic: "${d.topic}". Give a compelling opening statement.`;
+  history.push({role:'user', parts:[{text:openingPrompt}]});
+  if (aiMsgs[0]) history.push({role:'model', parts:[{text:aiMsgs[0].content}]});
+  for (let i=0; i<userMsgs.length; i++) {
+    history.push({role:'user', parts:[{text:userMsgs[i].content}]});
+    if (aiMsgs[i+1]) history.push({role:'model', parts:[{text:aiMsgs[i+1].content}]});
+  }
+
+  callGemini(history, buildSystemPrompt(), text => {
+    d.messages.push({role:'ai', content:text, timestamp:Date.now()});
+    addAIMessage(text);
+    if (d.mode!=='casual') { state.timerLeft = d.mode==='rapid'?30:90; startRoundTimer(); }
+  });
+}
+
+function callGemini(history, systemPrompt, callback) {
+  state.isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('userInput').disabled = true;
+  const typingId = showTyping();
+
+  fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.apiKey}`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      system_instruction: {parts:[{text:systemPrompt}]},
+      contents: history,
+      generationConfig: {temperature:0.85, maxOutputTokens:400, topP:0.9}
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeTyping(typingId);
+    if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
+      callback(data.candidates[0].content.parts[0].text);
+    } else {
+      addSystemMessage('⚠️ API Error: '+(data.error?.message||'Check your API key.'));
+    }
+  })
+  .catch(() => { removeTyping(typingId); addSystemMessage('⚠️ Connection error. Check your internet connection.'); })
+  .finally(() => {
+    state.isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    if (state.sessionLeft > 0 || state.isPro) {
+      document.getElementById('userInput').disabled = false;
+      document.getElementById('userInput').focus();
+    }
+  });
+}
+
+// ============================================================
+//  CHAT UI
+// ============================================================
+let typingCounter = 0;
+function addUserMessage(text) {
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<div class="msg-avatar">You</div><div><div class="msg-bubble">${escHtml(text)}</div><div class="msg-meta">${time}</div></div>`;
+  document.getElementById('chatArea').appendChild(div); scrollChat();
+}
+function addAIMessage(text) {
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const d = state.currentDebate;
+  const label = d ? `AI (${d.aiPosition.toUpperCase()})` : 'AI';
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = `<div class="msg-avatar">AI</div><div><div class="msg-bubble">${escHtml(text)}</div><div class="msg-meta"><span style="color:var(--accent2)">● ${label}</span> · ${time}</div></div>`;
+  document.getElementById('chatArea').appendChild(div); scrollChat();
+}
+function addSystemMessage(text) {
+  const div = document.createElement('div');
+  div.className = 'msg system';
+  div.innerHTML = `<div class="msg-avatar">ℹ️</div><div class="msg-bubble">${text}</div>`;
+  document.getElementById('chatArea').appendChild(div); scrollChat();
+}
+function showTyping() {
+  const id = 'typing_'+(++typingCounter);
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = id;
+  div.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('chatArea').appendChild(div); scrollChat();
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+function scrollChat() { const ca = document.getElementById('chatArea'); setTimeout(()=>ca.scrollTop=ca.scrollHeight,50); }
+function handleInputKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendArgument();} }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,140)+'px'; }
+function useHint(text) { document.getElementById('userInput').value=text; document.getElementById('userInput').focus(); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+// ============================================================
+//  END DEBATE
+// ============================================================
+function confirmEndDebate() {
+  showModal('End Debate?','Are you ready to receive your performance feedback and score?',[
+    {label:'Keep Debating',cls:'btn-secondary',action:'closeModalFn()'},
+    {label:'🏁 Get Feedback',cls:'btn-primary',action:'endDebate()'}
+  ]);
+}
+
+function endDebate() {
+  closeModalFn();
+  stopRoundTimer();
+  stopSessionTimer();
+  document.getElementById('paywallOverlay').style.display = 'none';
+
+  const d = state.currentDebate;
+  if (!d) return;
+  const userMsgs = d.messages.filter(m=>m.role==='user');
+  if (userMsgs.length===0) { showHome(); return; }
+
+  showScreen('feedbackScreen');
+  document.getElementById('feedbackBody').innerHTML = `
+    <div style="text-align:center;padding:60px 0;">
+      <div class="spinner" style="width:40px;height:40px;border-width:3px;margin:0 auto 16px;border-top-color:var(--accent);"></div>
+      <div style="color:var(--text2)">Analyzing your debate performance...</div>
+    </div>`;
+  generateFeedback();
+}
+
+function generateFeedback() {
+  const d = state.currentDebate;
+  const debateSummary = d.messages.map(m =>
+    `${m.role==='user'?'USER ('+d.userPosition.toUpperCase()+')':'AI ('+d.aiPosition.toUpperCase()+')'}: ${m.content}`
+  ).join('\n\n');
+
+  const prompt = `You are an expert debate coach. Analyze this debate and provide detailed feedback.
+Topic: "${d.topic}" | User argued: ${d.userPosition.toUpperCase()} | AI argued: ${d.aiPosition.toUpperCase()} | Difficulty: ${d.difficulty}
+
+DEBATE TRANSCRIPT:
+${debateSummary}
+
+Respond with ONLY valid JSON (no markdown, no code fences):
+{"totalScore":<0-100>,"logic":<0-100>,"clarity":<0-100>,"persuasiveness":<0-100>,"engagement":<0-100>,"verdict":"<one sentence>","strengths":["...","...","..."],"weaknesses":["...","..."],"fallacies":["<fallacy name if found>"],"bestArgument":"<user best argument>","improvementTip":"<one actionable tip>","detailedFeedback":"<2-3 sentences of coaching>"}`;
+
+  fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${state.apiKey}`,{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{temperature:0.3,maxOutputTokens:800}})
+  })
+  .then(r=>r.json())
+  .then(data => {
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+    let fb;
+    try { fb = JSON.parse((raw.match(/\{[\s\S]*\}/)||['{}'])[0]); } catch(e){ fb=fallbackFeedback(d.messages.filter(m=>m.role==='user').length); }
+    renderFeedback(fb); saveDebateResult(fb);
+  })
+  .catch(() => { const fb=fallbackFeedback(d.messages.filter(m=>m.role==='user').length); renderFeedback(fb); saveDebateResult(fb); });
+}
+
+function fallbackFeedback(n) {
+  const b = Math.min(40+n*8,85);
+  return {totalScore:b,logic:b-5,clarity:b+3,persuasiveness:b-8,engagement:b+5,verdict:'A solid effort showing real potential!',strengths:['Engaged consistently','Maintained your position under pressure'],weaknesses:['Could use more specific evidence','Some arguments need stronger logical backing'],fallacies:[],bestArgument:'Your opening argument',improvementTip:'Try using specific statistics to strengthen your next argument.',detailedFeedback:'You showed good engagement and commitment to your position. Focus on backing claims with concrete evidence.'};
+}
+
+function renderFeedback(fb) {
+  const d = state.currentDebate;
+  const score = fb.totalScore;
+  const sc = score>=80?'var(--success)':score>=60?'var(--accent)':score>=40?'var(--warn)':'var(--danger)';
+  const grade = score>=90?'A+':score>=80?'A':score>=70?'B':score>=60?'C':score>=50?'D':'F';
+  const circ = 2*Math.PI*40;
+  const dash = circ*(1-score/100);
+  const fallTags = (fb.fallacies||[]).length>0 ? fb.fallacies.map(f=>`<span class="fallacy-tag">${f}</span>`).join('') : '<span style="color:var(--success);font-size:0.85rem;">✅ No major fallacies detected!</span>';
+  const strTags  = (fb.strengths||[]).map(s=>`<span class="strength-tag">✓ ${s}</span>`).join('');
+
+  document.getElementById('feedbackBody').innerHTML = `
+    <div class="feedback-title">Debate Complete!</div>
+    <div class="feedback-sub">Topic: ${d.topic} · You argued ${d.userPosition.toUpperCase()}</div>
+    <div style="text-align:center;margin-bottom:32px;">
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 100 100">
+          <circle class="ring-bg" cx="50" cy="50" r="40" fill="none" stroke-width="8"/>
+          <circle class="ring-fill" cx="50" cy="50" r="40" fill="none" stroke-width="8" stroke="${sc}" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dash}"/>
+        </svg>
+        <div class="score-val"><span class="score-num" style="color:${sc}">${score}</span><span class="score-lbl">/ 100</span></div>
+      </div>
+      <div style="font-size:2.5rem;font-weight:900;color:${sc};margin-bottom:6px;">${grade}</div>
+      <div style="color:var(--text2);font-size:0.95rem;">${fb.verdict}</div>
+    </div>
+    <div class="scores-grid">
+      <div class="score-card logic"><div class="sc-label">🧠 Logic</div><div class="sc-val">${fb.logic}</div><div class="sc-bar"><div class="sc-fill" style="width:${fb.logic}%"></div></div></div>
+      <div class="score-card clarity"><div class="sc-label">💬 Clarity</div><div class="sc-val">${fb.clarity}</div><div class="sc-bar"><div class="sc-fill" style="width:${fb.clarity}%"></div></div></div>
+      <div class="score-card persuasion"><div class="sc-label">🎯 Persuasion</div><div class="sc-val">${fb.persuasiveness}</div><div class="sc-bar"><div class="sc-fill" style="width:${fb.persuasiveness}%"></div></div></div>
+      <div class="score-card engagement"><div class="sc-label">⚡ Engagement</div><div class="sc-val">${fb.engagement}</div><div class="sc-bar"><div class="sc-fill" style="width:${fb.engagement}%"></div></div></div>
+    </div>
+    <div class="feedback-section"><h3 style="color:var(--success)">💪 Strengths</h3><div>${strTags}</div></div>
+    <div class="feedback-section"><h3 style="color:var(--warn)">📈 Areas to Improve</h3><ul>${(fb.weaknesses||[]).map(w=>`<li>${w}</li>`).join('')}</ul></div>
+    <div class="feedback-section"><h3 style="color:var(--danger)">⚠️ Logical Fallacies</h3>${fallTags}</div>
+    <div class="feedback-section"><h3 style="color:var(--accent)">🏆 Best Argument</h3><p style="font-style:italic;border-left:3px solid var(--accent);padding-left:14px;">"${fb.bestArgument}"</p></div>
+    <div class="feedback-section">
+      <h3 style="color:var(--accent2)">🎓 Coach Feedback</h3>
+      <p>${fb.detailedFeedback}</p>
+      <div style="margin-top:14px;padding:12px 16px;background:rgba(108,99,255,0.1);border-radius:8px;border-left:3px solid var(--accent);">
+        <strong style="color:var(--accent);">💡 Pro Tip:</strong> <span style="color:var(--text2)">${fb.improvementTip}</span>
+      </div>
+    </div>
+    <div class="feedback-actions">
+      <button class="btn btn-primary" onclick="showSetup()">⚔️ Debate Again</button>
+      ${!state.isPro ? `<button class="btn btn-gold" onclick="showSubscription()">👑 Upgrade to Pro</button>` : ''}
+      <button class="btn btn-secondary" onclick="showStats()">📊 Progress</button>
+      <button class="btn btn-secondary" onclick="showHome()">🏠 Home</button>
+    </div>`;
+}
+
+function saveDebateResult(fb) {
+  const d = state.currentDebate;
+  const result = {id:Date.now(), topic:d.topic, userPosition:d.userPosition, difficulty:d.difficulty, style:d.style, totalScore:fb.totalScore, logic:fb.logic, clarity:fb.clarity, persuasiveness:fb.persuasiveness, engagement:fb.engagement, date:new Date().toLocaleDateString(), timestamp:Date.now()};
+  state.stats.debates.unshift(result);
+  if (state.stats.debates.length>50) state.stats.debates = state.stats.debates.slice(0,50);
+  const today = new Date().toDateString();
+  if (state.stats.lastDebate !== today) {
+    const yesterday = new Date(Date.now()-86400000).toDateString();
+    state.stats.streak = state.stats.lastDebate===yesterday ? (state.stats.streak||0)+1 : 1;
+    state.stats.lastDebate = today;
+  }
+  localStorage.setItem('debate_stats', JSON.stringify(state.stats));
+}
+
+// ============================================================
+//  STATS
+// ============================================================
+function renderStats() {
+  const s = state.stats; const debates = s.debates;
+  const total = debates.length;
+  const avgScore = total ? Math.round(debates.reduce((a,d)=>a+d.totalScore,0)/total) : 0;
+  const best = total ? Math.max(...debates.map(d=>d.totalScore)) : 0;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-icon">⚔️</div><div class="stat-val">${total}</div><div class="stat-lbl">Total Debates</div></div>
+    <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-val">${avgScore}</div><div class="stat-lbl">Average Score</div></div>
+    <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-val">${best}</div><div class="stat-lbl">Best Score</div></div>
+    <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val">${s.streak||0}</div><div class="stat-lbl">Day Streak</div></div>
+    <div class="stat-card"><div class="stat-icon">📌</div><div class="stat-val">${new Set(debates.map(d=>d.topic)).size}</div><div class="stat-lbl">Topics Covered</div></div>`;
+
+  const historyEl = document.getElementById('historyList');
+  if (!debates.length) { historyEl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text3);">No debates yet. Start your first debate! ⚔️</div>`; return; }
+  historyEl.innerHTML = debates.slice(0,15).map(d => {
+    const sc = d.totalScore>=80?'var(--success)':d.totalScore>=60?'var(--accent)':d.totalScore>=40?'var(--warn)':'var(--danger)';
+    const di = {beginner:'🌱',intermediate:'⚡',advanced:'🔥',expert:'💀'}[d.difficulty]||'⚡';
+    return `<div class="history-item">
+      <div class="h-score" style="background:linear-gradient(135deg,${sc}66,${sc}33);color:${sc}">${d.totalScore}</div>
+      <div class="h-info">
+        <div class="h-topic">${d.topic}</div>
+        <div class="h-meta">${d.date} · You argued ${d.userPosition.toUpperCase()}</div>
+        <div class="h-badges"><span class="badge badge-gray">${di} ${d.difficulty}</span><span class="badge badge-purple">Logic: ${d.logic}</span><span class="badge badge-green">Clarity: ${d.clarity}</span></div>
+      </div></div>`;
+  }).join('');
+}
+
+// ============================================================
+//  API KEY MODAL
+// ============================================================
+function showApiKeyModal() {
+  document.getElementById('modalTitle').textContent = '🔑 Gemini API Key';
+  document.getElementById('modalMsg').textContent   = 'Enter your Google Gemini API key to power the AI debate engine. Your key is stored locally in your browser only.';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="api-notice"><div class="api-icon">ℹ️</div><div>Get a free API key at <strong>aistudio.google.com</strong> → "Get API Key". It's free for personal use.</div></div>
+    <div class="key-input-row"><input type="password" id="apiKeyInput" placeholder="AIza..." value="${state.apiKey}" autocomplete="off"><button class="btn btn-primary btn-sm" onclick="saveApiKey()">Save</button></div>`;
+  document.getElementById('modalActions').innerHTML = `<button class="btn btn-secondary btn-sm" onclick="closeModalFn()">Cancel</button>`;
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (key) { state.apiKey=key; localStorage.setItem('debate_api_key',key); closeModalFn(); }
+}
+
+// ============================================================
+//  MODAL
+// ============================================================
+function showModal(title, msg, actions) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent   = msg;
+  document.getElementById('modalBody').innerHTML    = '';
+  document.getElementById('modalActions').innerHTML = actions.map(a=>`<button class="btn ${a.cls}" onclick="${a.action}">${a.label}</button>`).join('');
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+function closeModal(e) { if(e.target===document.getElementById('modalOverlay')) closeModalFn(); }
+function closeModalFn() { document.getElementById('modalOverlay').style.display='none'; }
+
+window.closeModalFn = closeModalFn;
+window.endDebate    = endDebate;
+window.saveApiKey   = saveApiKey;
+window.activatePro  = activatePro;
+window.confirmCancelPro = confirmCancelPro;
+</script>
+</body>
+</html>
